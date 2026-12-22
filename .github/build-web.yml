@@ -1,0 +1,22 @@
+name: Build MesenCE WebAssembly
+on: [push]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mymindstorm/setup-emsdk@v14
+
+      - name: Compile Libretro WASM Core
+        run: |
+          make -C Libretro platform=emscripten -j$(nproc)
+          mkdir -p dist
+          cp Libretro/*.bc dist/ 2>/dev/null || true
+          emcc -O3 dist/*.bc -sSIDE_MODULE=1 -o dist/mesen2_libretro.wasm || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mesence-wasm
+          path: dist/
